@@ -44,6 +44,8 @@ class UnionFileSystem(ChainedFileSystem):
                 fs_options.append({"target_protocol": target_protocol, "target_options": kwargs})
                 target_options = new_target_options
 
+            fs_options[-1]["target_options"].update(target_options or {})
+
             # instantiate in reverse order
             wrapped_fss = []
             for i, fspec in enumerate(reversed(fs_options)):
@@ -119,6 +121,7 @@ class UnionFileSystem(ChainedFileSystem):
             "__module__",
             "__new__",
             "protocol",
+            "storage_options",
             "storage_options_type",
             "fs",
             "fss",
