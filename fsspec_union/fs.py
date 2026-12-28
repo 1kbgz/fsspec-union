@@ -5,6 +5,8 @@ from typing import ClassVar
 from fsspec import filesystem, get_filesystem_class
 from fsspec.implementations.chained import ChainedFileSystem
 
+from ._storage_options import UnionFileSystemOptions
+
 __all__ = ("UnionFileSystem",)
 
 
@@ -12,6 +14,7 @@ class UnionFileSystem(ChainedFileSystem):
     """Union filesystem"""
 
     protocol: ClassVar[str] = "union"
+    storage_options_type = UnionFileSystemOptions
 
     def __init__(self, target_protocol=None, target_options=None, fs=None, **kwargs):
         """
@@ -26,6 +29,7 @@ class UnionFileSystem(ChainedFileSystem):
         if not (fs is None) ^ (target_protocol is None):
             raise ValueError("Both filesystems (fs) and target_protocol may not be both given.")
 
+        self.storage_options_type(target_protocol=target_protocol, target_options=target_options, fs=fs)
         target_options = target_options or {}
         if target_protocol is not None:
             # unpack the targets and then instantiate in reverse order
@@ -33,6 +37,7 @@ class UnionFileSystem(ChainedFileSystem):
             fss = []
 
             while "target_options" in target_options:
+                target_options = dict(target_options)
                 target_protocol = target_options.pop("target_protocol")
                 new_target_options = target_options.pop("target_options")
                 kwargs = target_options
@@ -114,6 +119,7 @@ class UnionFileSystem(ChainedFileSystem):
             "__module__",
             "__new__",
             "protocol",
+            "storage_options_type",
             "fs",
             "fss",
             "root",
